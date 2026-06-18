@@ -106,10 +106,10 @@ export function validateInputs(inputs: StairInputs): ValidationMessage[] {
     });
   }
 
-  if (inputs.targetRise < 150 || inputs.targetRise > 220) {
+  if (inputs.targetRise < 100 || inputs.targetRise > 220) {
     messages.push({
       field: 'targetRise',
-      message: 'Tavoite-nousun tulisi olla 150–220 mm',
+      message: 'Tavoite-nousun tulisi olla 100–220 mm',
     });
   }
 

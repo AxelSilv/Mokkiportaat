@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { StairInputs } from '../types';
 import { validateInputs } from '../lib/calculations';
 
@@ -25,6 +26,27 @@ function NumberInput({
   step?: number;
   error?: string;
 }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const shown = draft !== null ? draft : String(value);
+
+  const commit = (raw: string) => {
+    if (raw === '' || raw === '-') {
+      setDraft(null);
+      if (min !== undefined) onChange(min);
+      return;
+    }
+    const num = Number(raw);
+    if (Number.isNaN(num)) {
+      setDraft(null);
+      return;
+    }
+    let next = num;
+    if (min !== undefined) next = Math.max(min, next);
+    if (max !== undefined) next = Math.min(max, next);
+    setDraft(null);
+    onChange(next);
+  };
+
   return (
     <div>
       <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -33,11 +55,23 @@ function NumberInput({
       <div className="flex items-center gap-2">
         <input
           type="number"
-          value={value}
+          value={shown}
           min={min}
           max={max}
           step={step}
-          onChange={(e) => onChange(Number(e.target.value))}
+          onChange={(e) => {
+            const raw = e.target.value;
+            if (raw === '') {
+              setDraft('');
+              return;
+            }
+            setDraft(raw);
+            const num = Number(raw);
+            if (!Number.isNaN(num)) onChange(num);
+          }}
+          onBlur={() => {
+            if (draft !== null) commit(draft);
+          }}
           className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-lg focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
         />
         <span className="text-gray-500 text-sm whitespace-nowrap">{unit}</span>
@@ -194,7 +228,7 @@ export default function InputPanel({ inputs, onChange }: InputPanelProps) {
           label="Tavoite-nousu per askelma"
           value={inputs.targetRise}
           onChange={(v) => update({ targetRise: v })}
-          min={150}
+          min={100}
           max={220}
           step={5}
           unit=" mm"
@@ -216,7 +250,7 @@ export default function InputPanel({ inputs, onChange }: InputPanelProps) {
         <NumberInput
           label="Lautoja per askelma"
           value={inputs.treadBoardCount}
-          onChange={(v) => update({ treadBoardCount: Math.max(1, v) })}
+          onChange={(v) => update({ treadBoardCount: v })}
           unit="kpl"
           min={1}
           max={6}
